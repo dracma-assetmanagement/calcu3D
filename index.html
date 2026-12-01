@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de precio 3D · Fin Silver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f2f2; --card:#ffffff; --ink:#1a1a1a; --muted:#888; --silver:#999;
+  --line:#e4e4e4; --field:#f7f7f7; --btn:#1a1a1a; --btn-ink:#ffffff; --green:#2e9e5b;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#151515; --card:#1f1f1f; --ink:#f2f2f2; --muted:#9a9a9a; --silver:#8a8a8a;
+    --line:#2f2f2f; --field:#191919; --btn:#f2f2f2; --btn-ink:#1a1a1a; --green:#4cc27f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151515; --card:#1f1f1f; --ink:#f2f2f2; --muted:#9a9a9a; --silver:#8a8a8a;
+  --line:#2f2f2f; --field:#191919; --btn:#f2f2f2; --btn-ink:#1a1a1a; --green:#4cc27f;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.45; font-variant-numeric:tabular-nums;
+}
+main{max-width:520px; margin:0 auto; padding:32px 18px 48px}
+
+.brand{text-align:center; font-weight:700; font-size:1.05rem; letter-spacing:.18em; margin:0 0 22px}
+.brand .fin{color:var(--ink)} .brand .silver{color:var(--silver)}
+
+h1{font-size:1.7rem; font-weight:700; margin:0 0 4px; text-align:center}
+.sub{color:var(--muted); margin:0 0 24px; font-size:.98rem; text-align:center; font-weight:300}
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.inputs{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.inputs .wide{grid-column:1 / -1}
+label{display:block; font-size:.86rem; color:var(--muted); margin-bottom:6px; font-weight:500}
+.field{
+  display:flex; align-items:center; background:var(--field);
+  border:1px solid var(--line); border-radius:12px; padding:0 14px;
+}
+.field:focus-within{border-color:var(--ink)}
+.field input{
+  flex:1; min-width:0; border:0; background:transparent; color:var(--ink);
+  font:inherit; font-size:1.35rem; font-weight:600; padding:11px 0; outline:none;
+}
+.field span{color:var(--muted); font-weight:400}
+.field .pre{margin-right:6px} .field .post{margin-left:6px}
+
+.results{margin-top:16px; display:grid; gap:12px}
+.price{
+  background:var(--btn); color:var(--btn-ink); border-radius:16px;
+  padding:22px 20px; text-align:center;
+}
+.price .lbl{font-size:.95rem; font-weight:400; opacity:.75}
+.price .val{display:block; font-size:2.6rem; font-weight:800; letter-spacing:-.02em; line-height:1.1; margin-top:4px}
+.price .note{font-size:.85rem; opacity:.6; font-weight:300}
+
+.lines{display:grid; grid-template-columns:1fr auto; gap:8px 12px; font-size:.95rem}
+.lines span{color:var(--muted)}
+.lines b{font-weight:500; text-align:right}
+.lines .total{border-top:1px solid var(--line); padding-top:10px; margin-top:2px; color:var(--ink); font-weight:600}
+.lines b.total{font-weight:700}
+
+details{margin-top:16px}
+details.card{padding:4px 20px}
+summary{cursor:pointer; padding:14px 0; font-weight:600}
+summary:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:4px}
+.settings{display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:4px 0 20px}
+.settings .field input{font-size:1.05rem}
+.hint{grid-column:1 / -1; font-size:.84rem; color:var(--muted); margin:0; font-weight:300}
+button.reset{
+  grid-column:1 / -1; justify-self:start; font:inherit; font-size:.92rem; font-weight:500;
+  background:var(--btn); color:var(--btn-ink); border:0; border-radius:10px;
+  padding:10px 16px; cursor:pointer;
+}
+button.reset:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+footer{text-align:center; margin-top:28px; font-size:.82rem; color:var(--muted); letter-spacing:.14em; font-weight:600}
+footer .silver{color:var(--silver)}
+@media (max-width:400px){ .price .val{font-size:2.2rem} .settings{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand"><span class="fin">FIN</span> <span class="silver">SILVER</span></p>
+  <h1>Calculadora de precio 3D</h1>
+  <p class="sub">Cargá el peso y el tiempo que te da el slicer.</p>
+
+  <section class="card inputs" aria-label="Datos de la pieza">
+    <div class="wide">
+      <label for="peso">Peso de la pieza</label>
+      <div class="field"><input id="peso" type="number" inputmode="decimal" min="0" step="0.01" value="29.68"><span class="post">g</span></div>
+    </div>
+    <div>
+      <label for="horas">Horas</label>
+      <div class="field"><input id="horas" type="number" inputmode="numeric" min="0" step="1" value="1"><span class="post">h</span></div>
+    </div>
+    <div>
+      <label for="minutos">Minutos</label>
+      <div class="field"><input id="minutos" type="number" inputmode="numeric" min="0" max="59" step="1" value="21"><span class="post">min</span></div>
+    </div>
+  </section>
+
+  <section class="results" aria-live="polite">
+    <div class="price">
+      <span class="lbl">Precio de venta</span>
+      <span class="val" id="rPart">—</span>
+    </div>
+    <div class="card lines">
+      <span>Filamento</span><b id="bMat">—</b>
+      <span>Fallas</span><b id="bFal">—</b>
+      <span>Máquina y luz</span><b id="bMaq">—</b>
+      <span class="total">Costo</span><b class="total" id="rCosto">—</b>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>Ajustes</summary>
+    <div class="settings">
+      <div>
+        <label for="kg">Precio del kilo</label>
+        <div class="field"><span class="pre">$</span><input id="kg" type="number" inputmode="decimal" min="0" step="100" value="25000"></div>
+      </div>
+      <div>
+        <label for="hora">Máquina y luz por hora</label>
+        <div class="field"><span class="pre">$</span><input id="hora" type="number" inputmode="decimal" min="0" step="10" value="250"></div>
+      </div>
+      <div>
+        <label for="fallas">Margen por fallas</label>
+        <div class="field"><input id="fallas" type="number" inputmode="decimal" min="0" step="1" value="15"><span class="post">%</span></div>
+      </div>
+      <div>
+        <label for="mPart">Multiplicador</label>
+        <div class="field"><span class="pre">×</span><input id="mPart" type="number" inputmode="decimal" min="0" step="0.1" value="2.8"></div>
+      </div>
+      <p class="hint">El precio de venta se redondea a los $10. Los ajustes quedan guardados en este navegador.</p>
+      <button class="reset" type="button" id="reset">Volver a los valores iniciales</button>
+    </div>
+  </details>
+
+  <footer>FIN <span class="silver">SILVER</span></footer>
+</main>
+
+<script>
+(function(){
+  var DEF = {kg:25000, hora:250, fallas:15, mPart:2.8};
+  var KEY = "finsilver-calc3d";
+  var ids = ["peso","horas","minutos","kg","hora","fallas","mPart"];
+  var el = {};
+  ids.forEach(function(i){ el[i] = document.getElementById(i); });
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("calc3d-ajustes") || "null");
+    if (saved) Object.keys(DEF).forEach(function(k){ if (saved[k] != null) el[k].value = saved[k]; });
+  } catch(e){}
+
+  var fmt = new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0});
+  var num = function(id){ var v = parseFloat(String(el[id].value).replace(",", ".")); return isFinite(v) && v > 0 ? v : 0; };
+  var r10 = function(v){ return Math.round(v/10)*10; };
+
+  function calc(){
+    var horas = num("horas") + num("minutos")/60;
+    var mat = num("peso") * num("kg") / 1000;
+    var fal = mat * num("fallas") / 100;
+    var maq = horas * num("hora");
+    var costo = mat + fal + maq;
+
+    document.getElementById("bMat").textContent = fmt.format(mat);
+    document.getElementById("bFal").textContent = fmt.format(fal);
+    document.getElementById("bMaq").textContent = fmt.format(maq);
+    document.getElementById("rCosto").textContent = fmt.format(costo);
+    document.getElementById("rPart").textContent = fmt.format(r10(costo * num("mPart")));
+
+    try {
+      var s = {}; Object.keys(DEF).forEach(function(k){ s[k] = el[k].value; });
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch(e){}
+  }
+
+  ids.forEach(function(i){ el[i].addEventListener("input", calc); });
+  document.getElementById("reset").addEventListener("click", function(){
+    Object.keys(DEF).forEach(function(k){ el[k].value = DEF[k]; });
+    calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
