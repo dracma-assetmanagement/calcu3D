@@ -104,15 +104,15 @@ footer .silver{color:var(--silver)}
   <section class="card inputs" aria-label="Datos de la pieza">
     <div class="wide">
       <label for="peso">Peso de la pieza</label>
-      <div class="field"><input id="peso" type="number" inputmode="decimal" min="0" step="0.01" value="29.68"><span class="post">g</span></div>
+      <div class="field"><input id="peso" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"><span class="post">g</span></div>
     </div>
     <div>
       <label for="horas">Horas</label>
-      <div class="field"><input id="horas" type="number" inputmode="numeric" min="0" step="1" value="1"><span class="post">h</span></div>
+      <div class="field"><input id="horas" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><span class="post">h</span></div>
     </div>
     <div>
       <label for="minutos">Minutos</label>
-      <div class="field"><input id="minutos" type="number" inputmode="numeric" min="0" max="59" step="1" value="21"><span class="post">min</span></div>
+      <div class="field"><input id="minutos" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0"><span class="post">min</span></div>
     </div>
   </section>
 
@@ -159,13 +159,13 @@ footer .silver{color:var(--silver)}
 <script>
 (function(){
   var DEF = {kg:25000, hora:250, fallas:15, mPart:4};
-  var KEY = "finsilver-calc3d";
+  var KEY = "finsilver-calc3d-v2";
   var ids = ["peso","horas","minutos","kg","hora","fallas","mPart"];
   var el = {};
   ids.forEach(function(i){ el[i] = document.getElementById(i); });
 
   try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("calc3d-ajustes") || "null");
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved) Object.keys(DEF).forEach(function(k){ if (saved[k] != null) el[k].value = saved[k]; });
   } catch(e){}
 
@@ -179,12 +179,14 @@ footer .silver{color:var(--silver)}
     var fal = mat * num("fallas") / 100;
     var maq = horas * num("hora");
     var costo = mat + fal + maq;
+    var vacio = costo === 0;
+    var show = function(v){ return vacio ? "\u2014" : fmt.format(v); };
 
-    document.getElementById("bMat").textContent = fmt.format(mat);
-    document.getElementById("bFal").textContent = fmt.format(fal);
-    document.getElementById("bMaq").textContent = fmt.format(maq);
-    document.getElementById("rCosto").textContent = fmt.format(costo);
-    document.getElementById("rPart").textContent = fmt.format(r10(costo * num("mPart")));
+    document.getElementById("bMat").textContent = show(mat);
+    document.getElementById("bFal").textContent = show(fal);
+    document.getElementById("bMaq").textContent = show(maq);
+    document.getElementById("rCosto").textContent = show(costo);
+    document.getElementById("rPart").textContent = show(r10(costo * num("mPart")));
 
     try {
       var s = {}; Object.keys(DEF).forEach(function(k){ s[k] = el[k].value; });
